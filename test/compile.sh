@@ -61,6 +61,8 @@ compile_test "sib"
 echo ""
 compile_test "bbs"
 echo ""
+compile_test "cff"
+echo ""
 
 # Also compile the original main.c if it exists
 if [ -f "$SCRIPT_DIR/main.c" ]; then
@@ -85,6 +87,7 @@ echo "Test the binaries:"
 echo "  MBA:  $SCRIPT_DIR/out/mba_main 5 3"
 echo "  SIBR: $SCRIPT_DIR/out/sib_main 42"
 echo "  BBS:  $SCRIPT_DIR/out/bbs_main \"hello\" 5 10 20 30"
+echo "  CFF:  $SCRIPT_DIR/out/cff_main 5"
 if [ -f "$SCRIPT_DIR/out/main" ]; then
     echo "  Main: $SCRIPT_DIR/out/main 5 3"
 fi

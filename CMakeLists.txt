@@ -33,6 +33,7 @@ add_library(IRShroud SHARED
         src/passes/MBASub.cpp
         src/passes/SimpleIndirectBranch.cpp
         src/passes/BasicBlockSplitter.cpp
+        src/passes/ControlFlowFlattening.cpp
 )
 
 target_include_directories(IRShroud PRIVATE

@@ -1,12 +1,14 @@
 #include <passes/MBASub.hpp>
 #include <passes/SimpleIndirectBranch.h>
 #include <passes/BasicBlockSplitter.h>
+#include <passes/ControlFlowFlattening.h>
 #include <core/IRShroudPassOptions.h>
 
 std::vector<IRShroudFunctionPass> irshroud_passes = {
     MBASub::pass_info,
     SimpleIndirectBranch::pass_info,
     BasicBlockSplitter::pass_info,
+    ControlFlowFlattening::pass_info,
 };
 
 IRShroudAnnotationArgs::IRShroudAnnotationArgs(std::vector<int> args)
