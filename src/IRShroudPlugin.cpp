@@ -6,6 +6,7 @@
 #include <llvm/IR/PassManager.h>
 #include <llvm/Passes/PassBuilder.h>
 #include <llvm/Passes/PassPlugin.h>
+#include <passes/StringEncryption.h>
 #include <quickjs/QuickConfig.h>
 #include <quickjs/QuickRt.h>
 #include <utils/Logger.h>
@@ -22,6 +23,9 @@ PreservedAnalyses IRShroudPlugin::run(Module &m, ModuleAnalysisManager &)
     m.getContext().setDiscardValueNames(false);
 
     StripDebugInfo(m);
+
+    // Run string encryption early so decryption code gets obfuscated by later passes
+    StringEncryption::RunOnModule(m);
 
     ModuleUtils::ExpandCustomAnnotations(m);
     QuickConfig::RegisterPasses(m);

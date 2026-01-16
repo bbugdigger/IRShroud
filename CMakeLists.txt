@@ -34,6 +34,7 @@ add_library(IRShroud SHARED
         src/passes/SimpleIndirectBranch.cpp
         src/passes/BasicBlockSplitter.cpp
         src/passes/ControlFlowFlattening.cpp
+        src/passes/StringEncryption.cpp
 )
 
 target_include_directories(IRShroud PRIVATE
