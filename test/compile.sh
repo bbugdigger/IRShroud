@@ -1,7 +1,11 @@
 #!/bin/bash
 
 # IRShroud test compilation script
-# This script compiles all test files with IRShroud obfuscation
+# This script compiles all test files with and without IRShroud obfuscation
+# 
+# Output naming convention:
+#   - {name}_main.bin          - Obfuscated version
+#   - {name}_main_original.bin - Non-obfuscated version (for comparison in IDA)
 
 set -e
 
@@ -19,39 +23,56 @@ if [ ! -f "$BUILD_DIR/libIRShroud.so" ]; then
     exit 1
 fi
 
-# Create output directory
+# Create output directories
 mkdir -p "$SCRIPT_DIR/out"
 
 # Copy IRShroudConfig.js to current directory (linker looks for it in cwd)
 cp "$IRSHROUD_ROOT/IRShroudConfig.js" .
 
-# Function to compile a test file
+# Function to compile a test file (both obfuscated and original versions)
 compile_test() {
     local name=$1
     local src_file="$SCRIPT_DIR/${name}_main.c"
     local obj_file="$SCRIPT_DIR/out/${name}_main.o"
-    local bin_file="$SCRIPT_DIR/out/${name}_main"
+    local obj_file_orig="$SCRIPT_DIR/out/${name}_main_original.o"
+    local bin_file_obf="$SCRIPT_DIR/out/${name}_main.bin"
+    local bin_file_orig="$SCRIPT_DIR/out/${name}_main_original.bin"
 
     if [ ! -f "$src_file" ]; then
         echo "[!] Skipping $name: $src_file not found"
         return
     fi
 
-    echo "[*] Compiling ${name}_main.c to bitcode..."
+    echo "[*] Compiling ${name}_main.c..."
+    
+    # Compile to bitcode for obfuscated version
+    echo "    -> Compiling to bitcode (for obfuscation)..."
     clang -O0 -flto=full -c "$src_file" -o "$obj_file"
 
-    echo "[*] Linking ${name}_main with IRShroud obfuscation..."
+    # Link with IRShroud obfuscation
+    echo "    -> Linking with IRShroud obfuscation..."
     clang -flto=full -fuse-ld=lld \
         -Wl,--load-pass-plugin="$BUILD_DIR/libIRShroud.so" \
         "$obj_file" \
-        -o "$bin_file"
+        -o "$bin_file_obf"
 
-    echo "[+] Created: $bin_file"
+    echo "[+] Created (obfuscated):     $bin_file_obf"
+
+    # Compile original version without obfuscation (direct compilation, no LTO)
+    echo "    -> Compiling original (no obfuscation)..."
+    clang -O0 "$src_file" -o "$bin_file_orig"
+
+    echo "[+] Created (original):       $bin_file_orig"
 }
 
 echo "========================================"
 echo "IRShroud Test Compilation"
 echo "========================================"
+echo ""
+echo "Building both OBFUSCATED and ORIGINAL versions"
+echo "for side-by-side comparison in IDA Pro"
+echo ""
+echo "----------------------------------------"
 echo ""
 
 # Compile all test files
@@ -81,19 +102,24 @@ compile_test "mf"
 echo ""
 compile_test "jmpobf"
 echo ""
+compile_test "ccobf"
+echo ""
 
 # Also compile the original main.c if it exists
 if [ -f "$SCRIPT_DIR/main.c" ]; then
-    echo "[*] Compiling main.c to bitcode..."
+    echo "[*] Compiling main.c..."
+    
+    # Obfuscated version
     clang -O0 -flto=full -c "$SCRIPT_DIR/main.c" -o "$SCRIPT_DIR/out/main.o"
-
-    echo "[*] Linking main with IRShroud obfuscation..."
     clang -flto=full -fuse-ld=lld \
         -Wl,--load-pass-plugin="$BUILD_DIR/libIRShroud.so" \
         "$SCRIPT_DIR/out/main.o" \
-        -o "$SCRIPT_DIR/out/main"
+        -o "$SCRIPT_DIR/out/main.bin"
+    echo "[+] Created (obfuscated):     $SCRIPT_DIR/out/main.bin"
 
-    echo "[+] Created: $SCRIPT_DIR/out/main"
+    # Original version
+    clang -O0 "$SCRIPT_DIR/main.c" -o "$SCRIPT_DIR/out/main_original.bin"
+    echo "[+] Created (original):       $SCRIPT_DIR/out/main_original.bin"
     echo ""
 fi
 
@@ -101,20 +127,37 @@ echo "========================================"
 echo "Compilation Complete!"
 echo "========================================"
 echo ""
-echo "Test the binaries:"
-echo "  MBA:    $SCRIPT_DIR/out/mba_main 5 3"
-echo "  SIBR:   $SCRIPT_DIR/out/sib_main 42"
-echo "  BBS:    $SCRIPT_DIR/out/bbs_main \"hello\" 5 10 20 30"
-echo "  CFF:    $SCRIPT_DIR/out/cff_main 5"
-echo "  STRENC: $SCRIPT_DIR/out/strenc_main"
-echo "  JCI:    $SCRIPT_DIR/out/jci_main"
-echo "  BCF:    $SCRIPT_DIR/out/bcf_main"
-echo "  BCFG:   $SCRIPT_DIR/out/bcfg_main"
-echo "  IC:     $SCRIPT_DIR/out/ic_main"
-echo "  OC:     $SCRIPT_DIR/out/oc_main"
-echo "  FO:     $SCRIPT_DIR/out/fo_main \"TestString\""
-echo "  MF:     $SCRIPT_DIR/out/mf_main 15 7 3"
-echo "  JMPOBF: $SCRIPT_DIR/out/jmpobf_main 42 \"hello\""
-if [ -f "$SCRIPT_DIR/out/main" ]; then
-    echo "  Main: $SCRIPT_DIR/out/main 5 3"
+echo "Output files are in: $SCRIPT_DIR/out/"
+echo ""
+echo "Naming convention:"
+echo "  *_main.bin          - Obfuscated version"
+echo "  *_main_original.bin - Original (no obfuscation)"
+echo ""
+echo "----------------------------------------"
+echo "Test the obfuscated binaries:"
+echo "----------------------------------------"
+echo "  MBA:    ./out/mba_main.bin 5 3"
+echo "  SIBR:   ./out/sib_main.bin 42"
+echo "  BBS:    ./out/bbs_main.bin \"hello\" 5 10 20 30"
+echo "  CFF:    ./out/cff_main.bin 5"
+echo "  STRENC: ./out/strenc_main.bin"
+echo "  JCI:    ./out/jci_main.bin"
+echo "  BCF:    ./out/bcf_main.bin"
+echo "  BCFG:   ./out/bcfg_main.bin"
+echo "  IC:     ./out/ic_main.bin"
+echo "  OC:     ./out/oc_main.bin"
+echo "  FO:     ./out/fo_main.bin \"TestString\""
+echo "  MF:     ./out/mf_main.bin 15 7 3"
+echo "  JMPOBF: ./out/jmpobf_main.bin 42 \"hello\""
+echo "  CCOBF:  ./out/ccobf_main.bin 10"
+if [ -f "$SCRIPT_DIR/out/main.bin" ]; then
+    echo "  Main:   ./out/main.bin 5 3"
 fi
+echo ""
+echo "----------------------------------------"
+echo "For IDA Pro comparison:"
+echo "----------------------------------------"
+echo "  Load both versions side by side:"
+echo "    - out/{name}_main.bin          (obfuscated)"
+echo "    - out/{name}_main_original.bin (original)"
+echo ""

@@ -43,6 +43,7 @@ add_library(IRShroud SHARED
         src/passes/FunctionOutline.cpp
         src/passes/MergeFunctions.cpp
         src/passes/JumpObfuscation.cpp
+        src/passes/CallingConvObfuscation.cpp
 )
 
 target_include_directories(IRShroud PRIVATE

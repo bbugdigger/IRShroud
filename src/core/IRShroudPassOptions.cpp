@@ -10,6 +10,7 @@
 #include <passes/FunctionOutline.h>
 #include <passes/MergeFunctions.h>
 #include <passes/JumpObfuscation.h>
+#include <passes/CallingConvObfuscation.h>
 #include <core/IRShroudPassOptions.h>
 
 std::vector<IRShroudFunctionPass> irshroud_passes = {
@@ -25,6 +26,7 @@ std::vector<IRShroudFunctionPass> irshroud_passes = {
     FunctionOutline::pass_info,
     MergeFunctions::pass_info,
     JumpObfuscation::pass_info,
+    CallingConvObfuscation::pass_info,
 };
 
 IRShroudAnnotationArgs::IRShroudAnnotationArgs(std::vector<int> args)
