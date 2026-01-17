@@ -42,6 +42,7 @@ add_library(IRShroud SHARED
         src/passes/OpaqueConstants.cpp
         src/passes/FunctionOutline.cpp
         src/passes/MergeFunctions.cpp
+        src/passes/JumpObfuscation.cpp
 )
 
 target_include_directories(IRShroud PRIVATE

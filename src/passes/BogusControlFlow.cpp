@@ -638,7 +638,13 @@ BasicBlock *BogusControlFlow::CloneBasicBlock(BasicBlock *bb, Function &f,
             continue;
 
         Instruction *new_inst = inst.clone();
-        new_inst->setName(inst.getName() + ".bcf");
+
+        // Only set name if the instruction produces a value (non-void type)
+        // and the original instruction has a name
+        if (!inst.getType()->isVoidTy() && inst.hasName())
+        {
+            new_inst->setName(inst.getName() + ".bcf");
+        }
 
         // Insert at end of clone block (before terminator if exists, or at end)
         new_inst->insertInto(clone, clone->end());

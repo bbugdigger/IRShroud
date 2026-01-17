@@ -79,6 +79,8 @@ compile_test "fo"
 echo ""
 compile_test "mf"
 echo ""
+compile_test "jmpobf"
+echo ""
 
 # Also compile the original main.c if it exists
 if [ -f "$SCRIPT_DIR/main.c" ]; then
@@ -112,6 +114,7 @@ echo "  IC:     $SCRIPT_DIR/out/ic_main"
 echo "  OC:     $SCRIPT_DIR/out/oc_main"
 echo "  FO:     $SCRIPT_DIR/out/fo_main \"TestString\""
 echo "  MF:     $SCRIPT_DIR/out/mf_main 15 7 3"
+echo "  JMPOBF: $SCRIPT_DIR/out/jmpobf_main 42 \"hello\""
 if [ -f "$SCRIPT_DIR/out/main" ]; then
     echo "  Main: $SCRIPT_DIR/out/main 5 3"
 fi
