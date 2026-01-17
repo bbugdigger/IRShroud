@@ -2,6 +2,10 @@
 
 declare enum ObfuscationType {
     MixedBooleanArithmetic,
+    SimpleIndirectBranch,
+    BasicBlockSplitter,
+    ControlFlowFlattening,
+    JunkCodeInsertion,
 }
 
 declare interface FunctionPassOptions {
@@ -10,6 +14,19 @@ declare interface FunctionPassOptions {
      * @description number of times a pass will run on a function
      */
     PassIterations?: number;
+}
+
+declare interface JunkCodeInsertionOptions extends FunctionPassOptions {
+    /**
+     * @default 30
+     * @description Percentage chance (0-100) to insert junk after each instruction
+     */
+    Density?: number;
+    /**
+     * @default 5
+     * @description Maximum number of junk operations per insertion site
+     */
+    MaxJunkOps?: number;
 }
 
 declare class z {

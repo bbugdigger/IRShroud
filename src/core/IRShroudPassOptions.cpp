@@ -2,6 +2,9 @@
 #include <passes/SimpleIndirectBranch.h>
 #include <passes/BasicBlockSplitter.h>
 #include <passes/ControlFlowFlattening.h>
+#include <passes/JunkCodeInsertion.h>
+#include <passes/BogusControlFlow.h>
+#include <passes/BreakControlFlow.h>
 #include <core/IRShroudPassOptions.h>
 
 std::vector<IRShroudFunctionPass> irshroud_passes = {
@@ -9,6 +12,9 @@ std::vector<IRShroudFunctionPass> irshroud_passes = {
     SimpleIndirectBranch::pass_info,
     BasicBlockSplitter::pass_info,
     ControlFlowFlattening::pass_info,
+    JunkCodeInsertion::pass_info,
+    BogusControlFlow::pass_info,
+    BreakControlFlow::pass_info,
 };
 
 IRShroudAnnotationArgs::IRShroudAnnotationArgs(std::vector<int> args)

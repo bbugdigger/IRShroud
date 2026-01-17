@@ -65,6 +65,12 @@ compile_test "cff"
 echo ""
 compile_test "strenc"
 echo ""
+compile_test "jci"
+echo ""
+compile_test "bcf"
+echo ""
+compile_test "bcfg"
+echo ""
 
 # Also compile the original main.c if it exists
 if [ -f "$SCRIPT_DIR/main.c" ]; then
@@ -91,6 +97,9 @@ echo "  SIBR:   $SCRIPT_DIR/out/sib_main 42"
 echo "  BBS:    $SCRIPT_DIR/out/bbs_main \"hello\" 5 10 20 30"
 echo "  CFF:    $SCRIPT_DIR/out/cff_main 5"
 echo "  STRENC: $SCRIPT_DIR/out/strenc_main"
+echo "  JCI:    $SCRIPT_DIR/out/jci_main"
+echo "  BCF:    $SCRIPT_DIR/out/bcf_main"
+echo "  BCFG:   $SCRIPT_DIR/out/bcfg_main"
 if [ -f "$SCRIPT_DIR/out/main" ]; then
     echo "  Main: $SCRIPT_DIR/out/main 5 3"
 fi
