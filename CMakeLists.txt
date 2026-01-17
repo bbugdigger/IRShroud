@@ -40,6 +40,8 @@ add_library(IRShroud SHARED
         src/passes/BreakControlFlow.cpp
         src/passes/IndirectCall.cpp
         src/passes/OpaqueConstants.cpp
+        src/passes/FunctionOutline.cpp
+        src/passes/MergeFunctions.cpp
 )
 
 target_include_directories(IRShroud PRIVATE

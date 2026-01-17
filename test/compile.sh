@@ -75,6 +75,10 @@ compile_test "ic"
 echo ""
 compile_test "oc"
 echo ""
+compile_test "fo"
+echo ""
+compile_test "mf"
+echo ""
 
 # Also compile the original main.c if it exists
 if [ -f "$SCRIPT_DIR/main.c" ]; then
@@ -106,6 +110,8 @@ echo "  BCF:    $SCRIPT_DIR/out/bcf_main"
 echo "  BCFG:   $SCRIPT_DIR/out/bcfg_main"
 echo "  IC:     $SCRIPT_DIR/out/ic_main"
 echo "  OC:     $SCRIPT_DIR/out/oc_main"
+echo "  FO:     $SCRIPT_DIR/out/fo_main \"TestString\""
+echo "  MF:     $SCRIPT_DIR/out/mf_main 15 7 3"
 if [ -f "$SCRIPT_DIR/out/main" ]; then
     echo "  Main: $SCRIPT_DIR/out/main 5 3"
 fi

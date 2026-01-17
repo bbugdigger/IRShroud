@@ -7,6 +7,8 @@
 #include <passes/BreakControlFlow.h>
 #include <passes/IndirectCall.h>
 #include <passes/OpaqueConstants.h>
+#include <passes/FunctionOutline.h>
+#include <passes/MergeFunctions.h>
 #include <core/IRShroudPassOptions.h>
 
 std::vector<IRShroudFunctionPass> irshroud_passes = {
@@ -19,6 +21,8 @@ std::vector<IRShroudFunctionPass> irshroud_passes = {
     BreakControlFlow::pass_info,
     IndirectCall::pass_info,
     OpaqueConstants::pass_info,
+    FunctionOutline::pass_info,
+    MergeFunctions::pass_info,
 };
 
 IRShroudAnnotationArgs::IRShroudAnnotationArgs(std::vector<int> args)

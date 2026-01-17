@@ -7,6 +7,7 @@
 #include <llvm/Passes/PassBuilder.h>
 #include <llvm/Passes/PassPlugin.h>
 #include <passes/StringEncryption.h>
+#include <passes/MergeFunctions.h>
 #include <quickjs/QuickConfig.h>
 #include <quickjs/QuickRt.h>
 #include <utils/Logger.h>
@@ -37,6 +38,10 @@ PreservedAnalyses IRShroudPlugin::run(Module &m, ModuleAnalysisManager &)
         IRShroud::RunOnFunction(*it);
         ++it;
     }
+
+    // Run MergeFunctions at module level after all per-function passes
+    // This allows functions to be properly annotated before merging
+    MergeFunctions::RunOnModule(m);
 
     ModuleUtils::Finalize(m);
 
