@@ -38,6 +38,8 @@ add_library(IRShroud SHARED
         src/passes/JunkCodeInsertion.cpp
         src/passes/BogusControlFlow.cpp
         src/passes/BreakControlFlow.cpp
+        src/passes/IndirectCall.cpp
+        src/passes/OpaqueConstants.cpp
 )
 
 target_include_directories(IRShroud PRIVATE

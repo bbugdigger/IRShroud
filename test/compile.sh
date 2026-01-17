@@ -71,6 +71,10 @@ compile_test "bcf"
 echo ""
 compile_test "bcfg"
 echo ""
+compile_test "ic"
+echo ""
+compile_test "oc"
+echo ""
 
 # Also compile the original main.c if it exists
 if [ -f "$SCRIPT_DIR/main.c" ]; then
@@ -100,6 +104,8 @@ echo "  STRENC: $SCRIPT_DIR/out/strenc_main"
 echo "  JCI:    $SCRIPT_DIR/out/jci_main"
 echo "  BCF:    $SCRIPT_DIR/out/bcf_main"
 echo "  BCFG:   $SCRIPT_DIR/out/bcfg_main"
+echo "  IC:     $SCRIPT_DIR/out/ic_main"
+echo "  OC:     $SCRIPT_DIR/out/oc_main"
 if [ -f "$SCRIPT_DIR/out/main" ]; then
     echo "  Main: $SCRIPT_DIR/out/main 5 3"
 fi
