@@ -1,4 +1,4 @@
-#include <passes/MBASub.hpp>
+#include <passes/MBA.hpp>
 #include <core/IRShroudMetaData.h>
 #include <core/IRShroudPassOptions.h>
 #include <llvm/Demangle/Demangle.h>
@@ -22,9 +22,7 @@ void QuickConfig::RegisterFunctionPass(int obfuscation_type, JSValue obj)
 {
     if (obfuscation_type < 0 || obfuscation_type >= irshroud_passes.size())
     {
-        Logger::Error("invalid obfuscation type for {}: {}",
-                      demangle(current_function->getName()).data(),
-                      obfuscation_type);
+        Logger::Error("invalid obfuscation type for {}: {}", demangle(current_function->getName()).data(), obfuscation_type);
     }
 
     IRShroudFunctionPass function_pass = irshroud_passes[obfuscation_type];
@@ -55,8 +53,7 @@ void QuickConfig::RegisterFunctionPass(int obfuscation_type, JSValue obj)
     JSPropertyEnum *props;
     uint32_t len;
 
-    if (JS_GetOwnPropertyNames(qjs_ctx, &props, &len, obj,
-                               JS_GPN_STRING_MASK | JS_GPN_ENUM_ONLY) < 0)
+    if (JS_GetOwnPropertyNames(qjs_ctx, &props, &len, obj, JS_GPN_STRING_MASK | JS_GPN_ENUM_ONLY) < 0)
         return;
 
     IRShroudMetaDataKV kv = {};
@@ -86,8 +83,7 @@ void QuickConfig::RegisterFunctionPass(int obfuscation_type, JSValue obj)
 
 void QuickConfig::RegisterPasses(Module &m)
 {
-    std::optional<JSValue> run_on_function =
-        QuickRt::GetFunction("RunOnFunction");
+    std::optional<JSValue> run_on_function = QuickRt::GetFunction("RunOnFunction");
     if (!run_on_function.has_value())
         return;
 
@@ -106,8 +102,7 @@ void QuickConfig::RegisterPasses(Module &m)
         const char *name = demangled.c_str();
         argv[0] = JS_NewString(ctx, name);
         current_function = &f;
-        JSValue rv =
-            JS_Call(ctx, js_run_on_function, config_class_thiz, 1, argv);
+        JSValue rv = JS_Call(ctx, js_run_on_function, config_class_thiz, 1, argv);
         JS_FreeValue(ctx, argv[0]);
 
         if (JS_IsUndefined(rv))

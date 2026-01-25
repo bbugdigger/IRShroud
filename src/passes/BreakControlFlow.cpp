@@ -17,54 +17,6 @@ using namespace llvm;
 // Architecture-specific constants and stubs
 // ============================================================================
 
-// --- AArch64 ---
-static constexpr size_t AArch64InstSize = 4;
-static constexpr size_t AArch64FunctionAlignment = 0x20;
-
-static constexpr std::array<std::array<uint8_t, AArch64InstSize>, 4>
-    AArch64NopInsts = {{
-        {0x1F, 0x20, 0x03, 0xD5}, // nop
-        {0xE0, 0x03, 0x00, 0xAA}, // mov x0, x0
-        {0x42, 0x00, 0xC2, 0x93}, // ror x2, x2, #0
-        {0xF4, 0x03, 0x14, 0xAA}, // mov x20, x20
-    }};
-
-// Breaking stub that confuses disassemblers
-static const uint8_t AArch64AsmBreakingStub[] = {
-    0x10, 0x00, 0x00, 0x10, // adr x16, #0
-    0x20, 0x0C, 0x40, 0xF9, // ldr x0, [x1, #24]
-    0x41, 0x00, 0x00, 0x58, // ldr x1, =0x10
-    0x20, 0x02, 0x3F, 0xD6, // blr x1
-    0x41, 0x00, 0x00, 0x58, // ldr x1, =0x30
-    0x60, 0x06, 0x3F, 0xD6, // blr x3
-    0xF1, 0xFF, 0xF2, 0xA2, // junk bytes
-    0xF8, 0xFF, 0xE2, 0xC2  // junk bytes
-};
-
-// --- ARM/Thumb ---
-static constexpr size_t ARMInstSize = 4;
-static constexpr size_t ARMFunctionAlignment = 0x10;
-
-static constexpr std::array<std::array<uint8_t, ARMInstSize>, 4> ARMNopInsts = {
-    {
-        {0x00, 0xF0, 0x20, 0xE3}, // nop
-        {0xA0, 0xF0, 0x21, 0xE3}, // mov r0, r0
-        {0x00, 0x20, 0x82, 0xE3}, // orr r2, r2, #0
-        {0x02, 0x20, 0xA0, 0xE1}, // mov r2, r2
-    }};
-
-static const uint8_t ARMAsmBreakingStub[] = {
-    0x01, 0xA1,             // add r1, pc, #4
-    0x0F, 0x68,             // ldr r0, [r1, #0x0F]
-    0x09, 0x49,             // ldr r1, =#<addr>
-    0x08, 0x47,             // bx  r1
-    0x11, 0x49,             // ldr r1, =#<addr>
-    0x18, 0x47,             // bx  r3
-    0xF0, 0xFF, 0xF0, 0xE7, // junk bytes
-    0xFE, 0xFF, 0xFF, 0xE7, // junk bytes
-    // Pad with NOPs
-    0x00, 0xBF, 0x00, 0xBF, 0x00, 0xBF, 0x00, 0xBF, 0x00, 0xBF, 0x00, 0xBF};
-
 // --- x86_64 ---
 static constexpr size_t X86_64InstSize = 1; // Variable, but we use 1 for NOPs
 static constexpr size_t X86_64FunctionAlignment = 0x10;
@@ -168,23 +120,7 @@ bool BreakControlFlow::ObfuscateFunction(Function &f)
     size_t AsmBreakingStubSize;
     const std::array<std::array<uint8_t, 4>, 4> *NopInsts;
 
-    if (TT.isAArch64())
-    {
-        InstSize = AArch64InstSize;
-        FunctionAlignment = AArch64FunctionAlignment;
-        AsmBreakingStub = AArch64AsmBreakingStub;
-        AsmBreakingStubSize = sizeof(AArch64AsmBreakingStub);
-        NopInsts = reinterpret_cast<const std::array<std::array<uint8_t, 4>, 4>*>(&AArch64NopInsts);
-    }
-    else if (TT.isARM() || TT.isThumb())
-    {
-        InstSize = ARMInstSize;
-        FunctionAlignment = ARMFunctionAlignment;
-        AsmBreakingStub = ARMAsmBreakingStub;
-        AsmBreakingStubSize = sizeof(ARMAsmBreakingStub);
-        NopInsts = reinterpret_cast<const std::array<std::array<uint8_t, 4>, 4>*>(&ARMNopInsts);
-    }
-    else if (TT.isX86() && TT.isArch64Bit())
+    if (TT.isX86() && TT.isArch64Bit())
     {
         InstSize = 4; // We use 4-byte NOP sequences
         FunctionAlignment = X86_64FunctionAlignment;
@@ -194,13 +130,11 @@ bool BreakControlFlow::ObfuscateFunction(Function &f)
     }
     else
     {
-        Logger::Warn("[BreakControlFlow] Unsupported architecture: {}",
-                     TT.getArchName().str());
+        Logger::Warn("[BreakControlFlow] Unsupported architecture: {}", TT.getArchName().str());
         return false;
     }
 
-    Logger::Info("[BreakControlFlow] Processing function: {}",
-                 f.getName().str());
+    Logger::Info("[BreakControlFlow] Processing function: {}", f.getName().str());
 
     // Clone the original function
     ValueToValueMapTy VMap;
@@ -271,14 +205,12 @@ bool BreakControlFlow::ObfuscateFunction(Function &f)
     else
     {
         PrologueSize = Insts->getBufferSize();
-        Prologue = ConstantDataVector::getRaw(Insts->getBuffer(),
-                                              Insts->getBufferSize(), Int8Ty);
+        Prologue = ConstantDataVector::getRaw(Insts->getBuffer(), Insts->getBufferSize(), Int8Ty);
     }
 
     if (!Prologue)
     {
-        Logger::Error("[BreakControlFlow] Missing prologue in function {}",
-                      demangle(f.getName().str()));
+        Logger::Error("[BreakControlFlow] Missing prologue in function {}", demangle(f.getName().str()));
     }
 
     // Set the prologue on the cloned function
@@ -286,13 +218,11 @@ bool BreakControlFlow::ObfuscateFunction(Function &f)
     ClonedF->setLinkage(GlobalValue::InternalLinkage);
 
     // Give the cloned function a unique name
-    std::string ClonedName =
-        "__bcfg_" + std::to_string(Random::UInt32()) + "_" + f.getName().str();
+    std::string ClonedName = "__bcfg_" + std::to_string(Random::UInt32()) + "_" + f.getName().str();
     ClonedF->setName(ClonedName);
 
     // Create the trampoline entry block
-    BasicBlock *Entry =
-        BasicBlock::Create(Trampoline.getContext(), "Entry", &Trampoline);
+    BasicBlock *Entry = BasicBlock::Create(Trampoline.getContext(), "Entry", &Trampoline);
     IRBuilder<NoFolder> IRB(Entry);
 
     // Collect function arguments
@@ -306,27 +236,23 @@ bool BreakControlFlow::ObfuscateFunction(Function &f)
     AllocaInst *VarFAddr = IRB.CreateAlloca(IRB.getInt64Ty());
 
     // Store the cloned function address
-    IRB.CreateStore(IRB.CreatePtrToInt(ClonedF, IRB.getInt64Ty()), VarFAddr,
-                    /* volatile */ true);
+    IRB.CreateStore(IRB.CreatePtrToInt(ClonedF, IRB.getInt64Ty()), VarFAddr, /* volatile */ true);
 
     // Load and compute the target address with obfuscation
     LoadInst *LoadFAddr = IRB.CreateLoad(IRB.getInt64Ty(), VarFAddr);
 
     // Add zero (will be transformed by opaque predicate pass later)
     // This creates an opportunity for further obfuscation
-    Value *OpaqueFAddr =
-        IRB.CreateAdd(LoadFAddr, ConstantInt::get(IRB.getInt64Ty(), 0));
+    Value *OpaqueFAddr = IRB.CreateAdd(LoadFAddr, ConstantInt::get(IRB.getInt64Ty(), 0));
 
     // Calculate the actual entry point (after prologue)
-    Value *DstAddr = IRB.CreateAdd(
-        OpaqueFAddr, ConstantInt::get(IRB.getInt64Ty(), PrologueSize));
+    Value *DstAddr = IRB.CreateAdd(OpaqueFAddr, ConstantInt::get(IRB.getInt64Ty(), PrologueSize));
 
     // Store the computed address (volatile to prevent optimization)
     IRB.CreateStore(DstAddr, VarDst, /* volatile */ true);
 
     // Load the address back
-    LoadInst *FAddr =
-        IRB.CreateLoad(IRB.getInt64Ty(), VarDst, /* volatile */ true);
+    LoadInst *FAddr = IRB.CreateLoad(IRB.getInt64Ty(), VarDst, /* volatile */ true);
 
     // Convert integer address to function pointer
     FunctionType *FTy = ClonedF->getFunctionType();

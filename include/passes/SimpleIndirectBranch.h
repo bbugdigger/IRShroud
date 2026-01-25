@@ -20,5 +20,5 @@ class SimpleIndirectBranch
     };
 
   private:
-    static void ObfuscateFunction(Function &f, int replace_br_chance);
+    static void ObfuscateFunction(Function &f);
 };

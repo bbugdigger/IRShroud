@@ -68,26 +68,18 @@ void AddPotentialPass(Function &f, StringRef &annotation);
 
 void ModuleUtils::ExpandCustomAnnotations(Module &m)
 {
-    if (GlobalVariable *global_annotations =
-            m.getNamedGlobal("llvm.global.annotations"))
+    if (GlobalVariable *global_annotations = m.getNamedGlobal("llvm.global.annotations"))
     {
-        ConstantArray *annotations_array =
-            cast<ConstantArray>(global_annotations->getInitializer());
+        ConstantArray *annotations_array = cast<ConstantArray>(global_annotations->getInitializer());
         for (int i = 0; i < annotations_array->getNumOperands(); i++)
         {
-            ConstantStruct *annotation_struct =
-                cast<ConstantStruct>(annotations_array->getOperand(i));
-
-            if (Function *f =
-                    dyn_cast<Function>(annotation_struct->getOperand(0)))
+            ConstantStruct *annotation_struct = cast<ConstantStruct>(annotations_array->getOperand(i));
+            if (Function *f = dyn_cast<Function>(annotation_struct->getOperand(0)))
             {
-                GlobalVariable *annotation_str =
-                    cast<GlobalVariable>(annotation_struct->getOperand(1));
+                GlobalVariable *annotation_str = cast<GlobalVariable>(annotation_struct->getOperand(1));
                 if (isa<ConstantDataArray>(annotation_str->getInitializer()))
                 {
-                    StringRef annotation = cast<ConstantDataArray>(
-                                               annotation_str->getInitializer())
-                                               ->getAsCString();
+                    StringRef annotation = cast<ConstantDataArray>(annotation_str->getInitializer())->getAsCString();
                     AddPotentialPass(*f, annotation);
                 }
             }

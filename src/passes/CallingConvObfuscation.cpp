@@ -129,14 +129,6 @@ static const char *GetCallingConvName(CallingConv::ID CC)
 void CallingConvObfuscation::RunOnFunction(Function &f,
                                             IRShroudPassOptions *options)
 {
-    int iterations = options->Get("PassIterations");
-    if (iterations == 0)
-        iterations = 1;
-
-    int chance = options->Get("CallingConvObfuscation.Chance");
-    if (chance == 0)
-        chance = 100; // Default: obfuscate all eligible functions
-
     // Check eligibility
     if (!IsEligible(f))
     {
@@ -145,25 +137,14 @@ void CallingConvObfuscation::RunOnFunction(Function &f,
         return;
     }
 
-    // Apply probability
-    if (!Random::Chance(chance))
-    {
-        Logger::Info("[CallingConvObfuscation] Skipping {} - probability check",
-                     demangle(f.getName()));
-        return;
-    }
-
-    // Apply obfuscation (only need one iteration for CC changes)
+    // Apply obfuscation
     ObfuscateFunction(f);
 }
 
 void CallingConvObfuscation::RegisterFromAnnotation(
     Function &f, IRShroudAnnotationArgs *args)
 {
-    IRShroudMetaDataKV kv = {
-        {"PassIterations", args->NextOrDefault(1)},
-        {"CallingConvObfuscation.Chance", args->NextOrDefault(100)},
-    };
+    IRShroudMetaDataKV kv = {};
     IRShroudPassesMetadata::AddPass(f, pass_info.CodeName, kv);
 }
 

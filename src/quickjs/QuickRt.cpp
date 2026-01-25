@@ -69,8 +69,7 @@ void QuickRt::InitRuntime()
     int obfuscation_ty = 0;
     for (IRShroudFunctionPass function_pass : irshroud_passes)
     {
-        JS_SetPropertyStr(ctx, obf_types, function_pass.Name,
-                          JS_NewUint32(ctx, obfuscation_ty++));
+        JS_SetPropertyStr(ctx, obf_types, function_pass.Name, JS_NewUint32(ctx, obfuscation_ty++));
     }
 
     JS_SetPropertyStr(ctx, global_obj, "ObfuscationType", obf_types);
@@ -90,8 +89,7 @@ void QuickRt::InitRuntime()
     code[len] = '\0';
     is.close();
 
-    JSValue v =
-        JS_Eval(ctx, code, strlen(code), "IRShroudConfig.js", JS_EVAL_TYPE_MODULE);
+    JSValue v = JS_Eval(ctx, code, strlen(code), "IRShroudConfig.js", JS_EVAL_TYPE_MODULE);
 
     JSValue exc, result, stack_val;
     const char *exec_str;

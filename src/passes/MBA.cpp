@@ -10,14 +10,14 @@
 #include <llvm/IR/Instruction.h>
 #include <llvm/IR/Value.h>
 
-#include <passes/MBASub.hpp>
+#include <passes/MBA.hpp>
 #include <core/IRShroudMetaData.h>
 #include <quickjs/QuickConfig.h>
 #include <utils/Random.h>
 
 using namespace llvm;
 
-void MBASub::RunOnFunction(Function &f, IRShroudPassOptions *options)
+void MBA::RunOnFunction(Function &f, IRShroudPassOptions *options)
 {
     int iterations_count = options->Get("PassIterations");
 
@@ -27,7 +27,7 @@ void MBASub::RunOnFunction(Function &f, IRShroudPassOptions *options)
     }
 }
 
-void MBASub::RegisterFromAnnotation(Function &f, IRShroudAnnotationArgs *args)
+void MBA::RegisterFromAnnotation(Function &f, IRShroudAnnotationArgs *args)
 {
     IRShroudMetaDataKV kv = {
         {"PassIterations", args->NextOrDefault(1)},
@@ -35,7 +35,7 @@ void MBASub::RegisterFromAnnotation(Function &f, IRShroudAnnotationArgs *args)
     IRShroudPassesMetadata::AddPass(f, pass_info.CodeName, kv);
 }
 
-void MBASub::ObfuscateFunction(Function &func)
+void MBA::ObfuscateFunction(Function &func)
 {
     for (BasicBlock &bb : func)
     {
@@ -43,7 +43,7 @@ void MBASub::ObfuscateFunction(Function &func)
     }
 }
 
-void MBASub::RunOnBasicBlock(BasicBlock &bb)
+void MBA::RunOnBasicBlock(BasicBlock &bb)
 {
     runOnSub(bb);
     runOnAdd(bb);
@@ -186,7 +186,7 @@ Callback or_ops[] = {
 };
 
 #define DEFINE_RUN(Op, Callbacks)                                              \
-    Value *MBASub::Obfuscate##Op(IRBuilder<> &Builder, BinaryOperator *BinOp)  \
+    Value *MBA::Obfuscate##Op(IRBuilder<> &Builder, BinaryOperator *BinOp)  \
     {                                                                          \
         if (BinOp->getOpcode() != Instruction::Op)                             \
             return NULL;                                                       \
@@ -195,7 +195,7 @@ Callback or_ops[] = {
                                                               BinOp);          \
     }                                                                          \
                                                                                \
-    void MBASub::runOn##Op(BasicBlock &BB)                                     \
+    void MBA::runOn##Op(BasicBlock &BB)                                     \
     {                                                                          \
         std::vector<Instruction *> instructions;                               \
                                                                                \

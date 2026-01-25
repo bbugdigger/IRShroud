@@ -33,8 +33,7 @@ int IRShroudPassOptions::Get(StringRef key)
         {
             if (k->getString() == key)
             {
-                if (auto *v =
-                        dyn_cast<ConstantAsMetadata>(params->getOperand(i + 1)))
+                if (auto *v = dyn_cast<ConstantAsMetadata>(params->getOperand(i + 1)))
                 {
                     if (auto *ci = dyn_cast<ConstantInt>(v->getValue()))
                     {
@@ -53,8 +52,7 @@ void IRShroudPassOptions::RunPass(Function &f)
     this->GetPass().RunOnFunction(f, this);
 }
 
-void IRShroudPassesMetadata::AddPass(Function &f, StringRef kind,
-                                  IRShroudMetaDataKV &key_vals)
+void IRShroudPassesMetadata::AddPass(Function &f, StringRef kind, IRShroudMetaDataKV &key_vals)
 {
     LLVMContext &ctx = f.getContext();
 
@@ -67,8 +65,7 @@ void IRShroudPassesMetadata::AddPass(Function &f, StringRef kind,
     }
 
     MDTuple *param_tuple = MDTuple::get(ctx, param_nodes);
-    MDTuple *kind_tuple =
-        MDTuple::get(ctx, {MDString::get(ctx, kind), param_tuple});
+    MDTuple *kind_tuple = MDTuple::get(ctx, {MDString::get(ctx, kind), param_tuple});
 
     MDNode *root = f.getMetadata("irshroud");
     SmallVector<Metadata *, 8> root_nodes;

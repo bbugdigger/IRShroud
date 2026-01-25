@@ -19,10 +19,6 @@ using namespace llvm;
 /// - Selects from architecture-compatible conventions only
 /// - Skips variadic functions (only C convention supports varargs)
 ///
-/// Configuration options:
-///   - PassIterations: Number of times to run (default: 1)
-///   - CallingConvObfuscation.Chance: Percentage of functions to obfuscate (default: 100)
-///
 /// Code name: "ccobf"
 ///
 /// Example usage:

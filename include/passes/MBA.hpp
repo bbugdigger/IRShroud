@@ -10,7 +10,7 @@ using namespace llvm;
     static void runOn##Op(BasicBlock &BB);                                     \
     static Value *Obfuscate##Op(IRBuilder<> &Builder, BinaryOperator *BinOp);
 
-class MBASub
+class MBA
 {
   public:
     DEFINE_FN(Sub)

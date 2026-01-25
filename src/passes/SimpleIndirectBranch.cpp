@@ -1,4 +1,4 @@
-#include <passes/MBASub.hpp>
+#include <passes/MBA.hpp>
 #include <passes/SimpleIndirectBranch.h>
 #include <core/IRShroudMetaData.h>
 #include <llvm/IR/IRBuilder.h>
@@ -10,14 +10,12 @@
 void SimpleIndirectBranch::RunOnFunction(Function &f, IRShroudPassOptions *options)
 {
     int iterations_count = options->Get("PassIterations");
-
-    int replace_br_chance = options->Get("SimpleIndirectBranch.Chance");
-    if (replace_br_chance == 0)
-        replace_br_chance = 50;
+    if (iterations_count == 0)
+        iterations_count = 1;
 
     for (int i = 0; i < iterations_count; i++)
     {
-        ObfuscateFunction(f, replace_br_chance);
+        ObfuscateFunction(f);
     }
 }
 
@@ -26,14 +24,13 @@ void SimpleIndirectBranch::RegisterFromAnnotation(Function &f,
 {
     IRShroudMetaDataKV kv = {
         {"PassIterations", args->NextOrDefault(1)},
-        {"SimpleIndirectBranch.Chance", args->NextOrDefault(40)},
     };
     IRShroudPassesMetadata::AddPass(f, pass_info.CodeName, kv);
 }
 
 Value *ComputeFakeIndex(IRBuilder<> &builder, Value *index);
 
-void SimpleIndirectBranch::ObfuscateFunction(Function &f, int replace_br_chance)
+void SimpleIndirectBranch::ObfuscateFunction(Function &f)
 {
     if (f.size() < 2)
         return;
@@ -69,9 +66,6 @@ void SimpleIndirectBranch::ObfuscateFunction(Function &f, int replace_br_chance)
         Instruction *term = bb.getTerminator();
         if (auto *branch = dyn_cast<BranchInst>(term))
         {
-            if (!Random::Chance(replace_br_chance))
-                continue;
-
             builder.SetInsertPoint(branch);
 
             for (unsigned i = 0; i < branch->getNumSuccessors(); ++i)
@@ -139,9 +133,9 @@ Value *ComputeFakeIndex(IRBuilder<> &builder, Value *index)
 
     BinaryOperator *xor1 = BinaryOperator::CreateXor(index, rand);
     builder.Insert(xor1);
-    Value *obf1 = MBASub::ObfuscateXor(builder, xor1);
+    Value *obf1 = MBA::ObfuscateXor(builder, xor1);
 
     BinaryOperator *xor2 = BinaryOperator::CreateXor(obf1, rand);
     builder.Insert(xor2);
-    return MBASub::ObfuscateXor(builder, xor2);
+    return MBA::ObfuscateXor(builder, xor2);
 }

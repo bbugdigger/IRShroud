@@ -30,19 +30,15 @@ add_library(IRShroud SHARED
         src/util/FunctionUtils.cpp
         src/util/BasicBlockUtils.cpp
 
-        src/passes/MBASub.cpp
+        src/passes/MBA.cpp
         src/passes/SimpleIndirectBranch.cpp
-        src/passes/BasicBlockSplitter.cpp
         src/passes/ControlFlowFlattening.cpp
         src/passes/StringEncryption.cpp
         src/passes/JunkCodeInsertion.cpp
         src/passes/BogusControlFlow.cpp
         src/passes/BreakControlFlow.cpp
         src/passes/IndirectCall.cpp
-        src/passes/OpaqueConstants.cpp
         src/passes/FunctionOutline.cpp
-        src/passes/MergeFunctions.cpp
-        src/passes/JumpObfuscation.cpp
         src/passes/CallingConvObfuscation.cpp
 )
 

@@ -3,11 +3,9 @@
 declare enum ObfuscationType {
     MixedBooleanArithmetic,
     SimpleIndirectBranch,
-    BasicBlockSplitter,
     ControlFlowFlattening,
     JunkCodeInsertion,
     FunctionOutline,
-    MergeFunctions,
 }
 
 declare interface FunctionPassOptions {
@@ -37,15 +35,6 @@ declare interface FunctionOutlineOptions extends FunctionPassOptions {
      * @description Percentage chance (0-100) to outline each basic block
      */
     Probability?: number;
-}
-
-declare interface MergeFunctionsOptions extends FunctionPassOptions {
-    /**
-     * @default 0
-     * @description Group ID for merging functions together
-     * Functions with the same GroupId will be merged into a single dispatcher
-     */
-    GroupId?: number;
 }
 
 declare class z {

@@ -31,13 +31,9 @@ void IndirectCall::RunOnFunction(Function &f, IRShroudPassOptions *options)
     if (iterations_count == 0)
         iterations_count = 1;
 
-    int chance = options->Get("IndirectCall.Chance");
-    if (chance == 0)
-        chance = 100; // Default: transform all calls
-
     for (int i = 0; i < iterations_count; i++)
     {
-        if (!ObfuscateFunction(f, chance))
+        if (!ObfuscateFunction(f))
         {
             break;
         }
@@ -49,12 +45,11 @@ void IndirectCall::RegisterFromAnnotation(Function &f,
 {
     IRShroudMetaDataKV kv = {
         {"PassIterations", args->NextOrDefault(1)},
-        {"IndirectCall.Chance", args->NextOrDefault(100)},
     };
     IRShroudPassesMetadata::AddPass(f, pass_info.CodeName, kv);
 }
 
-bool IndirectCall::ObfuscateFunction(Function &f, int chance)
+bool IndirectCall::ObfuscateFunction(Function &f)
 {
     Module &M = *f.getParent();
     LLVMContext &Ctx = f.getContext();
@@ -91,10 +86,6 @@ bool IndirectCall::ObfuscateFunction(Function &f, int chance)
             CalleeName.starts_with("llvm.") ||
             CalleeName.starts_with("__cxa_") ||
             CalleeName.starts_with("__gxx_"))
-            continue;
-
-        // Apply probabilistic selection
-        if (!Random::Chance(chance))
             continue;
 
         // Create the shares for this call

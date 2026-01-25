@@ -27,8 +27,7 @@ void IRShroud::RunOnFunction(Function &f)
         if (verifyFunction(f, &errs()))
         {
             f.print(errs());
-            Logger::Error("Function verification failed after running {} on {}",
-                          pass_options.GetPass().Name, function_name);
+            Logger::Error("Function verification failed after running {} on {}", pass_options.GetPass().Name, function_name);
         }
     }
 }

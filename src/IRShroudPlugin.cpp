@@ -1,5 +1,4 @@
 #include <IRShroudPlugin.h>
-#include <atomic>
 #include <core/IRShroudCore.h>
 #include <llvm/IR/DebugInfo.h>
 #include <llvm/IR/Function.h>
@@ -7,7 +6,6 @@
 #include <llvm/Passes/PassBuilder.h>
 #include <llvm/Passes/PassPlugin.h>
 #include <passes/StringEncryption.h>
-#include <passes/MergeFunctions.h>
 #include <quickjs/QuickConfig.h>
 #include <quickjs/QuickRt.h>
 #include <utils/Logger.h>
@@ -15,14 +13,10 @@
 
 using namespace llvm;
 
-std::atomic state{false};
-
 PreservedAnalyses IRShroudPlugin::run(Module &m, ModuleAnalysisManager &)
 {
     QuickRt::InitRuntime();
-
     m.getContext().setDiscardValueNames(false);
-
     StripDebugInfo(m);
 
     // Run string encryption early so decryption code gets obfuscated by later passes
@@ -39,16 +33,9 @@ PreservedAnalyses IRShroudPlugin::run(Module &m, ModuleAnalysisManager &)
         ++it;
     }
 
-    // Run MergeFunctions at module level after all per-function passes
-    // This allows functions to be properly annotated before merging
-    MergeFunctions::RunOnModule(m);
-
     ModuleUtils::Finalize(m);
-
     QuickRt::DestroyInstance();
-
     Logger::Info("IRShroud: finish.");
-
     return PreservedAnalyses::none();
 }
 
@@ -57,17 +44,10 @@ PassPluginLibraryInfo GetIRShroudPluginPluginInfo()
     return {LLVM_PLUGIN_API_VERSION, "IRShroudPlugin", LLVM_VERSION_STRING,
             [](PassBuilder &pb)
             {
-                // lto pass
                 pb.registerFullLinkTimeOptimizationEarlyEPCallback(
                     [&](ModulePassManager &mpm, OptimizationLevel)
                     {
-                        if (state.load())
-                            return true;
-
-                        state.store(true);
-
                         mpm.addPass(IRShroudPlugin());
-
                         return true;
                     });
             }};

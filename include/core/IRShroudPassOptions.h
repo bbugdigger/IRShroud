@@ -21,8 +21,7 @@ class IRShroudAnnotationArgs
 typedef struct
 {
     std::function<void(Function &f, IRShroudPassOptions *options)> RunOnFunction;
-    std::function<void(Function &f, IRShroudAnnotationArgs *args)>
-        RegisterFromAnnotation;
+    std::function<void(Function &f, IRShroudAnnotationArgs *args)> RegisterFromAnnotation;
     const char *Name;
     const char *CodeName;
 } IRShroudFunctionPass;

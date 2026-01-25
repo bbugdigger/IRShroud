@@ -40,5 +40,5 @@ class IndirectCall
     };
 
   private:
-    static bool ObfuscateFunction(Function &f, int chance);
+    static bool ObfuscateFunction(Function &f);
 };
